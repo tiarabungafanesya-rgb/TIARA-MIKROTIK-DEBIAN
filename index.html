@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembelajaran Mikrotik &amp; Debian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes progressFill {
+      from { width: 0; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    .animate-slide-in {
+      animation: slideIn 0.3s ease-out forwards;
+    }
+    .animate-pulse-once {
+      animation: pulse 0.3s ease-out;
+    }
+    .progress-animate {
+      animation: progressFill 0.8s ease-out forwards;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .btn-shadow {
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-slate-100">
+  <div id="app" class="h-full w-full flex justify-center items-center bg-gradient-to-br from-slate-200 to-slate-300 overflow-auto hide-scrollbar"><!-- Phone Frame -->
+   <div class="w-full max-w-[400px] h-full max-h-[850px] bg-white rounded-3xl overflow-hidden card-shadow flex flex-col relative"><!-- Content Container -->
+    <div id="screen-container" class="flex-1 overflow-auto hide-scrollbar"><!-- Screens will be rendered here -->
+    </div><!-- Bottom Navigation -->
+    <div id="bottom-nav" class="bg-white border-t border-slate-100 px-4 py-3 flex justify-around items-center"><button onclick="navigateTo('home')" class="nav-btn flex flex-col items-center gap-1 transition-all" data-screen="home">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg><span class="text-xs font-medium">Beranda</span> </button> <button onclick="navigateTo('mikrotik')" class="nav-btn flex flex-col items-center gap-1 transition-all" data-screen="mikrotik">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+      </svg><span class="text-xs font-medium">Mikrotik</span> </button> <button onclick="navigateTo('debian')" class="nav-btn flex flex-col items-center gap-1 transition-all" data-screen="debian">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg><span class="text-xs font-medium">Debian</span> </button> <button onclick="navigateTo('progress')" class="nav-btn flex flex-col items-center gap-1 transition-all" data-screen="progress">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg><span class="text-xs font-medium">Progress</span> </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      app_title: 'Pembelajaran Mikrotik & Debian',
+      welcome_text: 'Selamat Datang, Siswa TKJ! 👋',
+      primary_color: '#2563eb',
+      secondary_color: '#ec4899',
+      text_color: '#1e293b',
+      bg_color: '#f8fafc',
+      card_color: '#ffffff'
+    };
+
+    let config = { ...defaultConfig };
+
+    // App State
+    let currentScreen = 'home';
+    let mikrotikProgress = {
+      completed: [false, false, false, false, false],
+      current: null
+    };
+    let debianProgress = {
+      completed: [false, false, false, false, false],
+      current: null
+    };
+
+    // Course Data
+    const mikrotikChapters = [
+      {
+        id: 1,
+        title: 'Pengenalan Mikrotik dan Router',
+        subtitle: 'Dasar-dasar perangkat jaringan Mikrotik',
+        content: `<p class="mb-4">Mikrotik adalah perusahaan yang memproduksi perangkat jaringan berbasis RouterOS. Router Mikrotik banyak digunakan di Indonesia karena harganya yang terjangkau dan fiturnya yang lengkap untuk mengelola jaringan.</p>
+        <p class="mb-4"><strong>Komponen Utama:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li>RouterBoard - Hardware fisik Mikrotik</li>
+          <li>RouterOS - Sistem operasi berbasis Linux</li>
+          <li>Winbox - Aplikasi konfigurasi GUI</li>
+        </ul>`,
+        caseStudy: 'Sebuah sekolah SMK memiliki 3 lab komputer dengan total 90 PC. Mereka membutuhkan router yang mampu mengatur bandwidth dan memisahkan jaringan antar lab.',
+        solution: 'Gunakan Mikrotik RB750Gr3 dengan konfigurasi VLAN untuk memisahkan jaringan tiap lab. Atur Queue Tree untuk pembagian bandwidth yang adil ke setiap lab dengan rasio 1:1:1.'
+      },
+      {
+        id: 2,
+        title: 'Konfigurasi Dasar',
+        subtitle: 'Setup awal router Mikrotik',
+        content: `<p class="mb-4">Konfigurasi dasar Mikrotik meliputi pengaturan IP Address, Gateway, dan DNS untuk konektivitas internet dasar.</p>
+        <p class="mb-4"><strong>Langkah Konfigurasi:</strong></p>
+        <ol class="list-decimal pl-5 mb-4 space-y-2">
+          <li>Akses router via Winbox menggunakan MAC Address</li>
+          <li>Set IP Address pada interface yang terhubung ke ISP</li>
+          <li>Konfigurasi IP Address untuk jaringan lokal</li>
+          <li>Tambahkan default route ke gateway ISP</li>
+          <li>Set DNS server (bisa menggunakan 8.8.8.8)</li>
+          <li>Aktifkan NAT masquerade untuk akses internet</li>
+        </ol>`,
+        caseStudy: 'Kantor baru dengan koneksi internet dari ISP (IP: 192.168.1.2/24, Gateway: 192.168.1.1). Perlu mengkonfigurasi jaringan internal dengan subnet 10.10.10.0/24.',
+        solution: 'Konfigurasi ether1 dengan IP 192.168.1.2/24 untuk WAN, ether2 dengan IP 10.10.10.1/24 untuk LAN. Set default route 0.0.0.0/0 gateway 192.168.1.1, aktifkan src-nat masquerade pada chain srcnat out-interface=ether1.'
+      },
+      {
+        id: 3,
+        title: 'DHCP Server',
+        subtitle: 'Distribusi IP otomatis ke client',
+        content: `<p class="mb-4">DHCP (Dynamic Host Configuration Protocol) memungkinkan router mendistribusikan IP Address secara otomatis ke setiap perangkat yang terhubung.</p>
+        <p class="mb-4"><strong>Komponen DHCP:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>DHCP Server</strong> - Layanan yang memberikan IP</li>
+          <li><strong>IP Pool</strong> - Rentang IP yang akan dibagikan</li>
+          <li><strong>Network</strong> - Konfigurasi jaringan (gateway, DNS)</li>
+          <li><strong>Lease Time</strong> - Durasi peminjaman IP</li>
+        </ul>`,
+        caseStudy: 'Lab komputer dengan 30 PC membutuhkan IP otomatis. Administrator ingin PC guru mendapat IP tetap (10.10.10.100) sementara PC siswa mendapat IP dinamis dari pool 10.10.10.10-10.10.10.50.',
+        solution: 'Buat DHCP Server pada interface lab dengan pool 10.10.10.10-10.10.10.50. Untuk PC guru, buat static lease dengan mengikat MAC Address PC guru ke IP 10.10.10.100. Set lease time 1 hari untuk efisiensi.'
+      },
+      {
+        id: 4,
+        title: 'Firewall',
+        subtitle: 'Keamanan dan filtering jaringan',
+        content: `<p class="mb-4">Firewall Mikrotik melindungi jaringan dari akses tidak sah dan mengontrol lalu lintas data berdasarkan aturan yang ditentukan.</p>
+        <p class="mb-4"><strong>Chain Firewall:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>Input</strong> - Traffic menuju router</li>
+          <li><strong>Forward</strong> - Traffic melewati router</li>
+          <li><strong>Output</strong> - Traffic dari router</li>
+        </ul>
+        <p class="mb-4"><strong>Action:</strong> accept, drop, reject, log, tarpit</p>`,
+        caseStudy: 'Sekolah ingin memblokir akses ke media sosial (Facebook, Instagram, TikTok) pada jam pelajaran (07:00-14:00) untuk semua siswa, namun guru tetap bisa mengakses.',
+        solution: 'Buat address-list untuk IP guru dan layer7 protocol untuk mendeteksi domain sosmed. Buat filter rule pada chain forward: jika src-address bukan dari address-list guru DAN layer7 match sosmed DAN time 07:00-14:00, maka action=drop.'
+      },
+      {
+        id: 5,
+        title: 'Wireless Network',
+        subtitle: 'Konfigurasi jaringan nirkabel',
+        content: `<p class="mb-4">Mikrotik mendukung berbagai mode wireless untuk membangun jaringan nirkabel yang handal dan aman.</p>
+        <p class="mb-4"><strong>Mode Wireless:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>AP Bridge</strong> - Access Point standar</li>
+          <li><strong>Station</strong> - Client wireless</li>
+          <li><strong>WDS</strong> - Wireless Distribution System</li>
+          <li><strong>Nstreme</strong> - Protokol proprietary Mikrotik</li>
+        </ul>
+        <p class="mb-4"><strong>Keamanan:</strong> WPA2-PSK dengan AES encryption sangat direkomendasikan.</p>`,
+        caseStudy: 'Gedung sekolah 3 lantai membutuhkan WiFi coverage menyeluruh. Terdapat 1 router utama di lantai 2 dan 2 access point tambahan di lantai 1 dan 3.',
+        solution: 'Konfigurasikan router utama sebagai AP Bridge dengan SSID "Sekolah-WiFi". Gunakan CAPsMAN untuk manajemen terpusat semua AP. Set channel berbeda untuk setiap lantai (1, 6, 11) untuk menghindari interferensi. Implementasikan WPA2-PSK dengan password kompleks.'
+      }
+    ];
+
+    const debianChapters = [
+      {
+        id: 1,
+        title: 'Proxy Server (Squid)',
+        subtitle: 'Caching dan filtering web dengan Squid',
+        content: `<p class="mb-4">Squid adalah proxy server populer di Linux yang berfungsi untuk caching konten web dan filtering akses internet.</p>
+        <p class="mb-4"><strong>Fungsi Utama:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>Caching</strong> - Menyimpan konten web untuk akses lebih cepat</li>
+          <li><strong>Filtering</strong> - Memblokir situs tertentu</li>
+          <li><strong>Bandwidth Control</strong> - Mengatur penggunaan bandwidth</li>
+          <li><strong>Authentication</strong> - Memerlukan login untuk akses internet</li>
+        </ul>
+        <p class="mb-4"><strong>File konfigurasi:</strong> /etc/squid/squid.conf</p>`,
+        caseStudy: 'Sekolah ingin menghemat bandwidth internet dengan caching dan memblokir akses ke situs game online serta konten dewasa.',
+        solution: 'Install Squid dengan apt install squid. Edit squid.conf: set http_port 3128 transparent, buat ACL untuk blokir domain game dan dewasa menggunakan dstdomain, set cache_mem 256 MB dan maximum_object_size 100 MB. Redirect traffic port 80 ke Squid menggunakan iptables REDIRECT.'
+      },
+      {
+        id: 2,
+        title: 'DNS Server (BIND9)',
+        subtitle: 'Resolusi nama domain dengan BIND',
+        content: `<p class="mb-4">BIND9 adalah DNS server paling populer di dunia, memungkinkan kita membuat domain lokal dan menjadi resolver untuk jaringan internal.</p>
+        <p class="mb-4"><strong>Tipe Record DNS:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>A Record</strong> - Mapping nama ke IPv4</li>
+          <li><strong>AAAA Record</strong> - Mapping nama ke IPv6</li>
+          <li><strong>CNAME</strong> - Alias untuk nama lain</li>
+          <li><strong>MX</strong> - Mail server record</li>
+          <li><strong>PTR</strong> - Reverse DNS lookup</li>
+        </ul>`,
+        caseStudy: 'SMK TKJ ingin membuat domain internal smktkj.sch.id dengan subdomain: www untuk web server, mail untuk email, dan ftp untuk file server.',
+        solution: 'Install bind9, buat zone file di /etc/bind/db.smktkj.sch.id. Definisikan SOA record, NS record pointing ke ns.smktkj.sch.id, lalu buat A record: www IN A 192.168.1.10, mail IN A 192.168.1.11, ftp IN A 192.168.1.12. Tambahkan zone di named.conf.local dan restart bind9.'
+      },
+      {
+        id: 3,
+        title: 'FTP Server (ProFTPD)',
+        subtitle: 'Transfer file dengan protokol FTP',
+        content: `<p class="mb-4">ProFTPD adalah FTP server yang powerful dan mudah dikonfigurasi untuk berbagi file di jaringan.</p>
+        <p class="mb-4"><strong>Mode FTP:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>Active Mode</strong> - Server membuka koneksi ke client</li>
+          <li><strong>Passive Mode</strong> - Client membuka koneksi ke server</li>
+        </ul>
+        <p class="mb-4"><strong>Jenis Akses:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>Anonymous FTP</strong> - Akses tanpa login</li>
+          <li><strong>User Authentication</strong> - Akses dengan akun sistem</li>
+          <li><strong>Virtual Users</strong> - User khusus FTP</li>
+        </ul>`,
+        caseStudy: 'Lab komputer membutuhkan server untuk distribusi software dan pengumpulan tugas siswa. Guru dapat upload/download, siswa hanya bisa upload ke folder tugas dan download dari folder software.',
+        solution: 'Install proftpd, buat struktur folder /srv/ftp/software (read-only) dan /srv/ftp/tugas (write-only untuk siswa). Konfigurasi proftpd.conf dengan <Directory> directive: untuk /software set <Limit WRITE> DenyAll, untuk /tugas set <Limit READ> DenyAll kecuali group guru. Buat user guru dan siswa dengan group berbeda.'
+      },
+      {
+        id: 4,
+        title: 'Web Server (Apache2)',
+        subtitle: 'Hosting website dengan Apache',
+        content: `<p class="mb-4">Apache2 adalah web server open source yang paling banyak digunakan di dunia untuk hosting website.</p>
+        <p class="mb-4"><strong>Fitur Apache:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>Virtual Host</strong> - Multiple website dalam satu server</li>
+          <li><strong>SSL/TLS</strong> - Enkripsi HTTPS</li>
+          <li><strong>mod_rewrite</strong> - URL rewriting</li>
+          <li><strong>.htaccess</strong> - Konfigurasi per-direktori</li>
+        </ul>
+        <p class="mb-4"><strong>Direktori penting:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li>/var/www/html - Document root default</li>
+          <li>/etc/apache2/sites-available - Konfigurasi virtual host</li>
+        </ul>`,
+        caseStudy: 'SMK ingin hosting 3 website: portal utama (www.smk.sch.id), e-learning (elearning.smk.sch.id), dan perpustakaan digital (perpus.smk.sch.id) dalam satu server.',
+        solution: 'Buat 3 virtual host di /etc/apache2/sites-available. Setiap file .conf berisi ServerName yang sesuai dan DocumentRoot berbeda (/var/www/portal, /var/www/elearning, /var/www/perpus). Aktifkan dengan a2ensite, pastikan DNS sudah dikonfigurasi, lalu restart Apache.'
+      },
+      {
+        id: 5,
+        title: 'DHCP Server (isc-dhcp-server)',
+        subtitle: 'Distribusi IP otomatis di Debian',
+        content: `<p class="mb-4">ISC DHCP Server adalah implementasi DHCP server standar di sistem Linux/Debian untuk mendistribusikan IP address secara otomatis.</p>
+        <p class="mb-4"><strong>Konfigurasi Utama:</strong></p>
+        <ul class="list-disc pl-5 mb-4 space-y-2">
+          <li><strong>subnet</strong> - Definisi jaringan</li>
+          <li><strong>range</strong> - Rentang IP yang dibagikan</li>
+          <li><strong>option routers</strong> - Default gateway</li>
+          <li><strong>option domain-name-servers</strong> - DNS server</li>
+          <li><strong>default-lease-time</strong> - Durasi lease default</li>
+        </ul>
+        <p class="mb-4"><strong>File konfigurasi:</strong> /etc/dhcp/dhcpd.conf</p>`,
+        caseStudy: 'Lab jaringan dengan 40 komputer membutuhkan DHCP server. Server Debian memiliki IP 192.168.10.1. Range IP client: 192.168.10.100-192.168.10.200. Ada 2 printer yang butuh IP tetap.',
+        solution: 'Edit /etc/dhcp/dhcpd.conf: definisikan subnet 192.168.10.0 netmask 255.255.255.0, range 192.168.10.100 192.168.10.200, option routers 192.168.10.1, option domain-name-servers 192.168.10.1. Untuk printer, buat host declaration dengan hardware ethernet (MAC) dan fixed-address. Set interface di /etc/default/isc-dhcp-server, lalu restart service.'
+      }
+    ];
+
+    // Navigation Functions
+    function navigateTo(screen, chapterId = null) {
+      currentScreen = screen;
+      renderScreen(chapterId);
+      updateNavigation();
+    }
+
+    function updateNavigation() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const screen = btn.dataset.screen;
+        if (screen === currentScreen || 
+            (currentScreen.startsWith('mikrotik') && screen === 'mikrotik') ||
+            (currentScreen.startsWith('debian') && screen === 'debian')) {
+          btn.classList.add('text-blue-600');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('text-blue-600');
+          btn.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    // Progress Functions
+    function getMikrotikCompletedCount() {
+      return mikrotikProgress.completed.filter(c => c).length;
+    }
+
+    function getDebianCompletedCount() {
+      return debianProgress.completed.filter(c => c).length;
+    }
+
+    function getTotalProgress() {
+      return getMikrotikCompletedCount() + getDebianCompletedCount();
+    }
+
+    function markChapterComplete(type, index) {
+      if (type === 'mikrotik') {
+        mikrotikProgress.completed[index] = true;
+      } else {
+        debianProgress.completed[index] = true;
+      }
+      renderScreen();
+    }
+
+    // Render Functions
+    function renderScreen(chapterId = null) {
+      const container = document.getElementById('screen-container');
+      
+      switch(currentScreen) {
+        case 'home':
+          container.innerHTML = renderHomeScreen();
+          break;
+        case 'mikrotik':
+          container.innerHTML = renderMikrotikList();
+          break;
+        case 'debian':
+          container.innerHTML = renderDebianList();
+          break;
+        case 'progress':
+          container.innerHTML = renderProgressScreen();
+          break;
+        case 'mikrotik-chapter':
+          container.innerHTML = renderChapterDetail('mikrotik', chapterId);
+          break;
+        case 'debian-chapter':
+          container.innerHTML = renderChapterDetail('debian', chapterId);
+          break;
+      }
+    }
+
+    function renderHomeScreen() {
+      const totalProgress = getTotalProgress();
+      const progressPercent = Math.round((totalProgress / 10) * 100);
+      
+      return `
+        <div class="animate-fade-in">
+          <!-- Header -->
+          <div class="bg-gradient-to-br from-blue-600 via-blue-500 to-purple-500 px-5 pt-8 pb-10 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+            <div class="relative z-10">
+              <p class="text-blue-100 text-sm mb-1">SMK TKJ Learning App</p>
+              <h1 class="text-2xl font-bold mb-2" id="welcome-text">${config.welcome_text}</h1>
+              <p class="text-blue-100 text-sm">Siap belajar jaringan hari ini?</p>
+            </div>
+          </div>
+          
+          <!-- Progress Card -->
+          <div class="px-4 -mt-5 relative z-20">
+            <div class="bg-white rounded-2xl p-4 card-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm font-semibold text-slate-700">Progress Belajar</span>
+                <span class="text-sm font-bold text-blue-600">${progressPercent}%</span>
+              </div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full progress-animate transition-all duration-500" style="width: ${progressPercent}%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">${totalProgress} dari 10 materi selesai</p>
+            </div>
+          </div>
+          
+          <!-- App Description -->
+          <div class="px-4 mt-5">
+            <h2 class="text-lg font-bold text-slate-800 mb-2" id="app-title">${config.app_title}</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Panduan lengkap untuk menguasai jaringan komputer. Pelajari konfigurasi Mikrotik dan server Debian secara bertahap dengan studi kasus nyata.
+            </p>
+          </div>
+          
+          <!-- Course Cards -->
+          <div class="px-4 mt-6 pb-6">
+            <h3 class="text-sm font-semibold text-slate-700 mb-3">Pilih Materi</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Mikrotik Card -->
+              <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 text-white card-shadow transform hover:scale-[1.02] transition-transform cursor-pointer" onclick="navigateTo('mikrotik')">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/>
+                  </svg>
+                </div>
+                <h4 class="font-bold text-base mb-1">Mikrotik</h4>
+                <p class="text-blue-100 text-xs mb-3">Router & Networking</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs bg-white/20 px-2 py-1 rounded-full">${getMikrotikCompletedCount()}/5 Selesai</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+              
+              <!-- Debian Card -->
+              <div class="bg-gradient-to-br from-pink-500 to-purple-500 rounded-2xl p-4 text-white card-shadow transform hover:scale-[1.02] transition-transform cursor-pointer" onclick="navigateTo('debian')">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+                <h4 class="font-bold text-base mb-1">Debian</h4>
+                <p class="text-pink-100 text-xs mb-3">Linux Server</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs bg-white/20 px-2 py-1 rounded-full">${getDebianCompletedCount()}/5 Selesai</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Quick Stats -->
+          <div class="px-4 pb-6">
+            <div class="bg-slate-50 rounded-2xl p-4">
+              <h3 class="text-sm font-semibold text-slate-700 mb-3">Statistik Cepat</h3>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-blue-600">${totalProgress}</div>
+                  <div class="text-xs text-slate-500">Selesai</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-amber-500">${10 - totalProgress}</div>
+                  <div class="text-xs text-slate-500">Tersisa</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-green-500">${progressPercent}%</div>
+                  <div class="text-xs text-slate-500">Progress</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMikrotikList() {
+      const completedCount = getMikrotikCompletedCount();
+      const progressPercent = (completedCount / 5) * 100;
+      
+      return `
+        <div class="animate-fade-in">
+          <!-- Header -->
+          <div class="bg-gradient-to-br from-blue-600 to-blue-700 px-5 pt-8 pb-16 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <button onclick="navigateTo('home')" class="flex items-center gap-2 text-blue-100 mb-4 hover:text-white transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+              <span class="text-sm">Kembali</span>
+            </button>
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/>
+                </svg>
+              </div>
+              <div>
+                <h1 class="text-xl font-bold">Materi Mikrotik</h1>
+                <p class="text-blue-200 text-sm">Router & Network Configuration</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Progress Card -->
+          <div class="px-4 -mt-8 relative z-10">
+            <div class="bg-white rounded-2xl p-4 card-shadow">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-700">Progress Mikrotik</span>
+                <span class="text-sm font-bold text-blue-600">${Math.round(progressPercent)}%</span>
+              </div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full progress-animate" style="width: ${progressPercent}%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">✨ ${completedCount} dari 5 materi selesai</p>
+            </div>
+          </div>
+          
+          <!-- Chapter List -->
+          <div class="px-4 mt-5 pb-6">
+            <h3 class="text-sm font-semibold text-slate-700 mb-3">Daftar Bab</h3>
+            <div class="space-y-3">
+              ${mikrotikChapters.map((chapter, index) => {
+                const isCompleted = mikrotikProgress.completed[index];
+                const isLocked = index > 0 && !mikrotikProgress.completed[index - 1] && !isCompleted;
+                
+                return `
+                  <div class="animate-slide-in" style="animation-delay: ${index * 0.1}s">
+                    <div class="bg-white rounded-xl p-4 card-shadow ${isLocked ? 'opacity-60' : 'cursor-pointer hover:shadow-lg'} transition-all" 
+                         ${!isLocked ? `onclick="currentScreen='mikrotik-chapter'; renderScreen(${index})"` : ''}>
+                      <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                          isCompleted ? 'bg-green-100' : isLocked ? 'bg-slate-100' : 'bg-blue-100'
+                        }">
+                          ${isCompleted ? `
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                          ` : isLocked ? `
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                          ` : `
+                            <span class="text-blue-600 font-bold">${chapter.id}</span>
+                          `}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 mb-1">
+                            <h4 class="font-semibold text-slate-800 text-sm truncate">${chapter.title}</h4>
+                          </div>
+                          <p class="text-xs text-slate-500 mb-2">${chapter.subtitle}</p>
+                          <span class="inline-block text-xs px-2 py-1 rounded-full ${
+                            isCompleted ? 'bg-green-100 text-green-700' : 
+                            isLocked ? 'bg-slate-100 text-slate-500' : 
+                            'bg-blue-100 text-blue-700'
+                          }">
+                            ${isCompleted ? '✅ Selesai' : isLocked ? '🔒 Terkunci' : '📖 Mulai Belajar'}
+                          </span>
+                        </div>
+                        ${!isLocked ? `
+                          <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                          </svg>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDebianList() {
+      const completedCount = getDebianCompletedCount();
+      const progressPercent = (completedCount / 5) * 100;
+      
+      return `
+        <div class="animate-fade-in">
+          <!-- Header -->
+          <div class="bg-gradient-to-br from-pink-500 to-purple-600 px-5 pt-8 pb-16 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <button onclick="navigateTo('home')" class="flex items-center gap-2 text-pink-100 mb-4 hover:text-white transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+              <span class="text-sm">Kembali</span>
+            </button>
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <h1 class="text-xl font-bold">Materi Debian</h1>
+                <p class="text-pink-200 text-sm">Linux Server Administration</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Progress Card -->
+          <div class="px-4 -mt-8 relative z-10">
+            <div class="bg-white rounded-2xl p-4 card-shadow">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-700">Progress Debian</span>
+                <span class="text-sm font-bold text-pink-600">${Math.round(progressPercent)}%</span>
+              </div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-pink-400 to-purple-500 rounded-full progress-animate" style="width: ${progressPercent}%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">✨ ${completedCount} dari 5 materi selesai</p>
+            </div>
+          </div>
+          
+          <!-- Chapter List -->
+          <div class="px-4 mt-5 pb-6">
+            <h3 class="text-sm font-semibold text-slate-700 mb-3">Daftar Bab</h3>
+            <div class="space-y-3">
+              ${debianChapters.map((chapter, index) => {
+                const isCompleted = debianProgress.completed[index];
+                const isLocked = index > 0 && !debianProgress.completed[index - 1] && !isCompleted;
+                
+                return `
+                  <div class="animate-slide-in" style="animation-delay: ${index * 0.1}s">
+                    <div class="bg-white rounded-xl p-4 card-shadow ${isLocked ? 'opacity-60' : 'cursor-pointer hover:shadow-lg'} transition-all"
+                         ${!isLocked ? `onclick="currentScreen='debian-chapter'; renderScreen(${index})"` : ''}>
+                      <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                          isCompleted ? 'bg-green-100' : isLocked ? 'bg-slate-100' : 'bg-pink-100'
+                        }">
+                          ${isCompleted ? `
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                          ` : isLocked ? `
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                          ` : `
+                            <span class="text-pink-600 font-bold">${chapter.id}</span>
+                          `}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 mb-1">
+                            <h4 class="font-semibold text-slate-800 text-sm truncate">${chapter.title}</h4>
+                          </div>
+                          <p class="text-xs text-slate-500 mb-2">${chapter.subtitle}</p>
+                          <span class="inline-block text-xs px-2 py-1 rounded-full ${
+                            isCompleted ? 'bg-green-100 text-green-700' : 
+                            isLocked ? 'bg-slate-100 text-slate-500' : 
+                            'bg-pink-100 text-pink-700'
+                          }">
+                            ${isCompleted ? '✅ Selesai' : isLocked ? '🔒 Terkunci' : '📖 Mulai Belajar'}
+                          </span>
+                        </div>
+                        ${!isLocked ? `
+                          <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                          </svg>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChapterDetail(type, index) {
+      const chapters = type === 'mikrotik' ? mikrotikChapters : debianChapters;
+      const progress = type === 'mikrotik' ? mikrotikProgress : debianProgress;
+      const chapter = chapters[index];
+      const isCompleted = progress.completed[index];
+      const colorClass = type === 'mikrotik' ? 'blue' : 'pink';
+      const gradientClass = type === 'mikrotik' ? 'from-blue-600 to-blue-700' : 'from-pink-500 to-purple-600';
+      
+      return `
+        <div class="animate-fade-in">
+          <!-- Header -->
+          <div class="bg-gradient-to-br ${gradientClass} px-5 pt-8 pb-6 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <button onclick="navigateTo('${type}')" class="flex items-center gap-2 text-${colorClass}-100 mb-4 hover:text-white transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+              <span class="text-sm">Kembali ke Daftar</span>
+            </button>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xs bg-white/20 px-2 py-1 rounded-full">Bab ${chapter.id}</span>
+              ${isCompleted ? `
+                <span class="text-xs bg-green-500 px-2 py-1 rounded-full flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  Selesai
+                </span>
+              ` : `
+                <span class="text-xs bg-amber-500 px-2 py-1 rounded-full flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
+                  Sedang Dipelajari
+                </span>
+              `}
+            </div>
+            <h1 class="text-xl font-bold">${chapter.title}</h1>
+            <p class="text-${colorClass}-200 text-sm mt-1">${chapter.subtitle}</p>
+          </div>
+          
+          <!-- Content -->
+          <div class="px-4 py-5 space-y-5">
+            <!-- Main Content -->
+            <div class="bg-white rounded-2xl p-5 card-shadow">
+              <div class="flex items-center gap-2 mb-4">
+                <div class="w-8 h-8 bg-${colorClass}-100 rounded-lg flex items-center justify-center">
+                  <svg class="w-4 h-4 text-${colorClass}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+                <h3 class="font-bold text-slate-800">Materi Pembelajaran</h3>
+              </div>
+              <div class="text-sm text-slate-600 leading-relaxed">
+                ${chapter.content}
+              </div>
+            </div>
+            
+            <!-- Case Study -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-5 border border-amber-200">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
+                  <span class="text-lg">💼</span>
+                </div>
+                <h3 class="font-bold text-amber-800">Studi Kasus</h3>
+              </div>
+              <p class="text-sm text-amber-900 leading-relaxed">${chapter.caseStudy}</p>
+            </div>
+            
+            <!-- Solution -->
+            <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-5 border border-green-200">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                  <span class="text-lg">✨</span>
+                </div>
+                <h3 class="font-bold text-green-800">Penyelesaian</h3>
+              </div>
+              <p class="text-sm text-green-900 leading-relaxed">${chapter.solution}</p>
+            </div>
+            
+            <!-- Action Button -->
+            <div class="pt-2 pb-4">
+              ${isCompleted ? `
+                <div class="bg-green-100 rounded-xl p-4 flex items-center gap-3">
+                  <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-green-800">Materi Selesai!</p>
+                    <p class="text-sm text-green-600">Kamu sudah menyelesaikan bab ini</p>
+                  </div>
+                </div>
+              ` : `
+                <button onclick="markChapterComplete('${type}', ${index})" 
+                        class="w-full bg-gradient-to-r ${type === 'mikrotik' ? 'from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700' : 'from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600'} text-white font-semibold py-4 px-6 rounded-xl btn-shadow flex items-center justify-center gap-2 transition-all transform active:scale-95">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  Tandai Selesai
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProgressScreen() {
+      const mikrotikCount = getMikrotikCompletedCount();
+      const debianCount = getDebianCompletedCount();
+      const totalCount = getTotalProgress();
+      const totalPercent = Math.round((totalCount / 10) * 100);
+      
+      return `
+        <div class="animate-fade-in">
+          <!-- Header -->
+          <div class="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 px-5 pt-8 pb-16 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+            <h1 class="text-2xl font-bold mb-2">Progress Belajar</h1>
+            <p class="text-purple-200 text-sm">Pantau kemajuan belajarmu</p>
+          </div>
+          
+          <!-- Overall Progress Card -->
+          <div class="px-4 -mt-10 relative z-10">
+            <div class="bg-white rounded-2xl p-5 card-shadow">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <p class="text-sm text-slate-500">Total Progress</p>
+                  <p class="text-3xl font-bold text-slate-800">${totalPercent}%</p>
+                </div>
+                <div class="w-20 h-20 relative">
+                  <svg class="w-20 h-20 transform -rotate-90">
+                    <circle cx="40" cy="40" r="35" stroke="#e2e8f0" stroke-width="6" fill="none"/>
+                    <circle cx="40" cy="40" r="35" stroke="url(#progressGradient)" stroke-width="6" fill="none"
+                            stroke-dasharray="${2 * Math.PI * 35}" 
+                            stroke-dashoffset="${2 * Math.PI * 35 * (1 - totalPercent / 100)}"
+                            stroke-linecap="round"/>
+                    <defs>
+                      <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#3b82f6"/>
+                        <stop offset="100%" style="stop-color:#ec4899"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-lg font-bold text-slate-700">${totalCount}/10</span>
+                  </div>
+                </div>
+              </div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-full progress-animate" style="width: ${totalPercent}%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-2 text-center">${totalCount} dari 10 materi telah diselesaikan</p>
+            </div>
+          </div>
+          
+          <!-- Course Progress -->
+          <div class="px-4 mt-5 space-y-4 pb-6">
+            <!-- Mikrotik Progress -->
+            <div class="bg-white rounded-2xl p-4 card-shadow">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <h4 class="font-semibold text-slate-800">Mikrotik</h4>
+                  <p class="text-xs text-slate-500">${mikrotikCount} dari 5 bab selesai</p>
+                </div>
+                <span class="text-lg font-bold text-blue-600">${mikrotikCount * 20}%</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full progress-animate" style="width: ${mikrotikCount * 20}%"></div>
+              </div>
+              <div class="flex gap-2 mt-3">
+                ${mikrotikProgress.completed.map((completed, i) => `
+                  <div class="flex-1 h-2 rounded-full ${completed ? 'bg-blue-500' : 'bg-slate-200'}"></div>
+                `).join('')}
+              </div>
+            </div>
+            
+            <!-- Debian Progress -->
+            <div class="bg-white rounded-2xl p-4 card-shadow">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-12 h-12 bg-pink-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <h4 class="font-semibold text-slate-800">Debian</h4>
+                  <p class="text-xs text-slate-500">${debianCount} dari 5 bab selesai</p>
+                </div>
+                <span class="text-lg font-bold text-pink-600">${debianCount * 20}%</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-pink-400 to-purple-500 rounded-full progress-animate" style="width: ${debianCount * 20}%"></div>
+              </div>
+              <div class="flex gap-2 mt-3">
+                ${debianProgress.completed.map((completed, i) => `
+                  <div class="flex-1 h-2 rounded-full ${completed ? 'bg-pink-500' : 'bg-slate-200'}"></div>
+                `).join('')}
+              </div>
+            </div>
+            
+            <!-- Achievement Section -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-4 border border-amber-200">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-2xl">🏆</span>
+                <h4 class="font-semibold text-amber-800">Pencapaian</h4>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="text-center p-3 bg-white/50 rounded-xl">
+                  <div class="text-2xl mb-1">${totalCount >= 1 ? '⭐' : '🔒'}</div>
+                  <p class="text-xs text-amber-700">Pemula</p>
+                </div>
+                <div class="text-center p-3 bg-white/50 rounded-xl">
+                  <div class="text-2xl mb-1">${totalCount >= 5 ? '🌟' : '🔒'}</div>
+                  <p class="text-xs text-amber-700">Menengah</p>
+                </div>
+                <div class="text-center p-3 bg-white/50 rounded-xl">
+                  <div class="text-2xl mb-1">${totalCount >= 10 ? '👑' : '🔒'}</div>
+                  <p class="text-xs text-amber-700">Master</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // SDK Integration
+    async function onConfigChange(newConfig) {
+      config = { ...config, ...newConfig };
+      
+      const welcomeText = document.getElementById('welcome-text');
+      if (welcomeText) welcomeText.textContent = config.welcome_text;
+      
+      const appTitle = document.getElementById('app-title');
+      if (appTitle) appTitle.textContent = config.app_title;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['app_title', config.app_title || defaultConfig.app_title],
+        ['welcome_text', config.welcome_text || defaultConfig.welcome_text]
+      ]);
+    }
+
+    // Initialize
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Initial render
+    renderScreen();
+    updateNavigation();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c5f3b652621d9e8',t:'MTc2OTc1Nzg5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
